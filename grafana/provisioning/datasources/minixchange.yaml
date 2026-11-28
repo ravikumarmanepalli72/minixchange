@@ -1,0 +1,18 @@
+apiVersion: 1
+
+# __GRAFANA_RO_PASSWORD__ is filled in by install.sh, which also creates the role.
+datasources:
+  - name: MiniXchange Postgres
+    uid: minix-pg
+    type: grafana-postgresql-datasource
+    url: localhost:5432
+    user: grafana_ro
+    jsonData:
+      database: minixchange
+      sslmode: disable
+      postgresVersion: 1800
+      timescaledb: false
+      maxOpenConns: 5
+    secureJsonData:
+      password: __GRAFANA_RO_PASSWORD__
+    editable: false
