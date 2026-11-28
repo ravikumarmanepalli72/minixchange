@@ -1,0 +1,50 @@
+# MiniXchange
+
+A demo trading exchange that doubles as a data-engineering stack: orders and trades are
+written to Postgres, streamed through Kafka into ClickHouse, transformed with dbt, orchestrated
+by Airflow and shown in Grafana. The target design is `minixchange_architecture.pptx`; what is
+built so far is tracked in [ROADMAP.md](ROADMAP.md).
+
+## Layout
+
+```
+compose.yaml        container stack (Podman): web app now, more services later
+Makefile            everyday commands, run `make`
+webapp/             FastAPI + HTML5 trading app      (see webapp/README.md)
+  sql/              database setup and schema
+grafana/            live dashboard + installer       (see grafana/README.md)
+ROADMAP.md          what is built, what is next
+CHANGELOG.md        what changed and when
+```
+
+## Everyday commands
+
+```bash
+make rebuild    # after any webapp code change: new image + new container + health check
+make logs       # follow the app log
+make psql       # SQL prompt on the minixchange database
+make grafana    # refresh the Grafana dashboard (needs sudo)
+```
+Use `make rebuild`, not `podman-compose up --build` alone: that rebuilds the image but keeps
+running the old container.
+
+## Working rules
+
+1. **One change, one branch, one commit series.** Branch from `main` as `feat/<name>`,
+   `fix/<name>` or `chore/<name>`, merge back when it works.
+2. **Verify before merging.** `make rebuild`, then try the change in the browser; check the
+   Grafana panels if the data changed.
+3. **Log it.** Add a line under `Unreleased` in [CHANGELOG.md](CHANGELOG.md) and tick or add
+   the item in [ROADMAP.md](ROADMAP.md).
+4. **Data lives in database tables, not in code.** Lists, options and reference data (for
+   example the `symbols` table) are read at runtime, seeded in SQL.
+5. **Database changes are idempotent SQL** in `webapp/sql/` (`IF NOT EXISTS`,
+   `ON CONFLICT DO NOTHING`), safe to run twice.
+6. **No secrets in git.** `.env` is ignored; commit only `.env.example`.
+7. **Grafana's JSON file is the source of truth.** Export UI edits back into
+   `grafana/dashboards/`.
+
+## First-time setup on a new machine
+
+See [webapp/README.md](webapp/README.md) (database role, schema, `.env`) and
+[grafana/README.md](grafana/README.md).

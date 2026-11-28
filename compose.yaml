@@ -1,0 +1,15 @@
+# MiniXchange container stack (run with: podman-compose up -d --build)
+#
+# Postgres and ClickHouse run directly on WSL, so services use host networking
+# and reach them at localhost. Kafka, Debezium, etc. get added here later.
+
+services:
+  webapp:
+    build:
+      context: ./webapp
+      dockerfile: Containerfile
+    image: localhost/minixchange-webapp:latest
+    container_name: minix-webapp
+    network_mode: host          # app on localhost:8000, Postgres at localhost:5432
+    env_file: ./webapp/.env
+    restart: unless-stopped

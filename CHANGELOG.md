@@ -1,0 +1,26 @@
+# Changelog
+
+Newest first. Add new work under **Unreleased**, then move it under a dated heading when it is
+merged.
+
+## Unreleased
+- Price trend panel shows the current price (latest trade, with an up/down arrow vs the previous trade);
+  stats are now Open, High, Low, Change, Volume, Trades.
+- `symbols` now has two name columns: `short_name` (shown on the page) and `full_name`
+  (renamed from `company_name`, shown as a tooltip). The Price trend title shows the short name, e.g. `Price trend · F (Ford)`.
+
+## 2026-11-27
+- Stocks now come from the `symbols` table (columns: symbol, company_name, sector, active)
+  instead of the `SYMBOLS` environment variable.
+- Added 11 stocks: banking (JPM, BAC, WFC, GS), automobile (F, GM, TM) and pharma (PFE, JNJ,
+  MRK, LLY). Stock tabs are grouped by sector.
+- Grafana Symbol filter reads the `symbols` table.
+- Trading page: live price-trend chart in a left panel (`/api/trend/{symbol}`), original
+  Place order / Order book / Recent trades cards kept.
+- Added git, Makefile, README, ROADMAP and this changelog.
+
+## 2026-11-21
+- Web app (FastAPI, HTML5, Postgres): accounts, limit orders, matching, order book, JSON API.
+- Postgres schema: `users`, `orders`, `trades`; read-only role `grafana_ro`.
+- Podman container and `compose.yaml` for the web app.
+- Grafana dashboard `minixchange-live` (13 panels) with provisioning and `install.sh`.

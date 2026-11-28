@@ -1,0 +1,38 @@
+# Roadmap
+
+Status against `minixchange_architecture.pptx`. Tick items as they are finished and note the
+date in [CHANGELOG.md](CHANGELOG.md).
+
+## OLTP layer
+- [x] Web app: register/login, place and cancel limit orders, price-time matching
+- [x] Postgres tables: `users`, `orders`, `trades`
+- [x] `symbols` table (stocks, sectors) driving the app and Grafana filter
+- [x] Live price-trend chart on the trading page
+- [ ] Block a user from trading against their own orders
+- [ ] Price simulator (Python producer writing prices)
+- [ ] Prices table in Postgres
+
+## Streaming layer
+- [ ] Kafka running (topics: orders, trades, prices)
+- [ ] Debezium CDC from Postgres (`wal_level=logical` is already set)
+
+## ClickHouse analytics
+- [ ] ClickHouse server running
+- [ ] Kafka engine tables, materialized views, raw MergeTree tables
+- [ ] Staging and marts
+- [ ] S3 storage policy and archive/backups
+
+## Serving, orchestration and tools
+- [x] Grafana live dashboard (reads Postgres for now)
+- [ ] Move dashboard panels to the ClickHouse datasource
+- [ ] dbt models and tests on ClickHouse
+- [ ] Airflow: EOD load, dbt run, backups
+- [ ] ML model: predicted low/high
+- [ ] DBeaver connections documented
+
+## Housekeeping
+- [x] Podman container for the web app
+- [x] Git repository, Makefile, changelog
+- [ ] Replace development passwords and secrets
+- [ ] Database migrations (numbered files plus a `schema_migrations` table)
+- [ ] Automated tests for the matching engine
