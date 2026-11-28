@@ -4,6 +4,8 @@ Newest first. Add new work under **Unreleased**, then move it under a dated head
 merged.
 
 ## Unreleased
+- Added `README.Technologies.MD` (all software used, with versions and status) and
+  `make versions` to check it against the machine.
 - Price trend panel shows the current price (latest trade, with an up/down arrow vs the previous trade);
   stats are now Open, High, Low, Change, Volume, Trades.
 - `symbols` now has two name columns: `short_name` (shown on the page) and `full_name`
