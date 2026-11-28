@@ -1,0 +1,82 @@
+:root {
+  --bg: #f6f7f9; --card: #fff; --text: #1d2330; --muted: #6b7385; --border: #e2e5eb;
+  --accent: #3b5bdb; --buy: #2b8a3e; --sell: #c92a2a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+main { max-width: 1200px; margin: 0 auto; padding: 16px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--border); }
+.brand { font-weight: 700; color: var(--text); text-decoration: none; font-size: 18px; }
+.muted { color: var(--muted); }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; overflow-x: auto; }
+.card.narrow { max-width: 420px; margin: 48px auto; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.grid .card { margin-bottom: 0; }
+.grid + .card { margin-top: 16px; }
+h1 { font-size: 22px; margin: 0 0 16px; }
+h2 { font-size: 16px; margin: 0 0 12px; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+label.radio { flex-direction: row; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; }
+input[type=text], input:not([type]), input[type=password], input[type=number] { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; color: var(--text); }
+button { padding: 8px 14px; border: 0; border-radius: 6px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+button.link { background: none; color: var(--accent); padding: 0 4px; font-weight: 500; }
+form.inline { display: inline; }
+.symbols { display: flex; gap: 10px 24px; flex-wrap: wrap; margin-bottom: 16px; }
+.sector { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sector-name { font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--muted); }
+.symbols a { padding: 6px 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); color: var(--text); text-decoration: none; font-weight: 600; }
+.symbols a.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.flash { background: #e7f0ff; border: 1px solid #c5d6fb; padding: 10px 12px; border-radius: 6px; margin: 0 0 16px; }
+.flash.error { background: #fff0f0; border-color: #f5c2c2; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+.book { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.buy { color: var(--buy); font-weight: 600; }
+.sell { color: var(--sell); font-weight: 600; }
+.status { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #eef0f4; }
+.status.filled { background: #e6f4ea; color: var(--buy); }
+.status.partial { background: #fff4e0; color: #a35a00; }
+.status.cancelled { color: var(--muted); }
+
+/* trading page: trend chart in a left panel, the original card grid unchanged on its right */
+.trading { display: grid; grid-template-columns: minmax(320px, 340px) minmax(0, 1fr); gap: 16px; align-items: start; margin-bottom: 16px; }
+.trading > .card { margin-bottom: 0; }
+.trading .grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+@media (max-width: 1000px) { .trading { grid-template-columns: 1fr; } }
+
+.trend-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.trend-head h2 { margin: 0; }
+.live { font-size: 12px; color: var(--buy); font-weight: 500; margin-left: 6px; }
+.live.off { color: var(--sell); }
+.ranges { display: flex; gap: 4px; }
+.ranges button { background: transparent; color: var(--muted); border: 1px solid var(--border); padding: 3px 10px; font-size: 13px; }
+.ranges button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.trend-price { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.trend-price .px { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.trend-price .px.up { color: var(--buy); }
+.trend-price .px.down { color: var(--sell); }
+.trend-price .when { font-size: 12px; color: var(--muted); }
+.trend-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 12px; margin-bottom: 8px; min-height: 38px; }
+.trend-stats div { display: flex; flex-direction: column; }
+.trend-stats span { font-size: 12px; color: var(--muted); }
+.trend-stats b { font-variant-numeric: tabular-nums; }
+.trend-chart { position: relative; }
+.trend-chart svg { width: 100%; height: auto; display: block; }
+.trend-chart .gl { stroke: var(--border); stroke-width: 1; }
+.trend-chart .axis { fill: var(--muted); font-size: 11px; }
+.trend-chart .vol { fill: var(--muted); opacity: .35; }
+.trend-chart .line { fill: none; stroke-width: 2; }
+.trend-chart .up .line, .trend-chart .up .dot { stroke: var(--buy); }
+.trend-chart .up .area, .trend-chart .up .dot { fill: var(--buy); }
+.trend-chart .down .line, .trend-chart .down .dot { stroke: var(--sell); }
+.trend-chart .down .area, .trend-chart .down .dot { fill: var(--sell); }
+.trend-chart .area { opacity: .1; stroke: none; }
+.trend-chart .lastline { stroke: var(--muted); stroke-dasharray: 4 4; }
+.trend-chart .cursor { stroke: var(--muted); }
+.trend-chart .overlay { fill: transparent; }
+.trend-chart .tip { position: absolute; background: var(--text); color: #fff; padding: 4px 8px; border-radius: 6px; font-size: 12px; pointer-events: none; white-space: nowrap; transform: translate(-50%, -130%); }
+.trend-chart .empty { padding: 48px 8px; text-align: center; margin: 0; }

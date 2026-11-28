@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block content %}
+<nav class="symbols">
+  {% for sector, items in symbols|groupby('sector') %}
+  <div class="sector">
+    <span class="sector-name">{{ sector }}</span>
+    {% for s in items %}
+    <a href="/?symbol={{ s.symbol }}" title="{{ s.full_name }}" class="{{ 'active' if s.symbol == symbol }}">{{ s.symbol }}</a>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</nav>
+
+{% if flash %}<p class="flash">{{ flash }}</p>{% endif %}
+
+<div class="trading">
+  <section class="card trend-card" id="trend" data-symbol="{{ symbol }}">
+    <div class="trend-head">
+      <h2 title="{{ current.full_name }}">Price trend · {{ symbol }} ({{ current.short_name }}) <span class="live" title="Refreshes every 3 seconds">● live</span></h2>
+      <div class="ranges" role="group" aria-label="Time range">
+        <button type="button" data-min="15">15m</button>
+        <button type="button" data-min="60" class="active">1h</button>
+        <button type="button" data-min="1440">1d</button>
+        <button type="button" data-min="0">All</button>
+      </div>
+    </div>
+    <div class="trend-price"></div>
+    <div class="trend-stats"></div>
+    <div class="trend-chart"><p class="empty muted">Loading…</p></div>
+  </section>
+
+<div class="grid">
+  <section class="card">
+    <h2>Place order · {{ symbol }}</h2>
+    <form method="post" action="/orders/new" class="stack">
+      <input type="hidden" name="symbol" value="{{ symbol }}">
+      <div class="row">
+        <label class="radio buy"><input type="radio" name="side" value="BUY" checked> Buy</label>
+        <label class="radio sell"><input type="radio" name="side" value="SELL"> Sell</label>
+      </div>
+      <label>Limit price <input name="price" type="number" step="0.0001" min="0.0001" required></label>
+      <label>Quantity <input name="quantity" type="number" step="1" min="1" required></label>
+      <button type="submit">Submit order</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Order book</h2>
+    <div class="book">
+      <table>
+        <thead><tr><th>Bid qty</th><th>Bid</th></tr></thead>
+        <tbody>
+          {% for l in book.bids %}<tr><td>{{ l.quantity }}</td><td class="buy num">{{ '%.2f' % l.price }}</td></tr>
+          {% else %}<tr><td colspan="2" class="muted">No bids</td></tr>{% endfor %}
+        </tbody>
+      </table>
+      <table>
+        <thead><tr><th>Ask</th><th>Ask qty</th></tr></thead>
+        <tbody>
+          {% for l in book.asks %}<tr><td class="sell num">{{ '%.2f' % l.price }}</td><td>{{ l.quantity }}</td></tr>
+          {% else %}<tr><td colspan="2" class="muted">No asks</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Recent trades · {{ symbol }}</h2>
+    <table>
+      <thead><tr><th>Time</th><th>Price</th><th>Qty</th></tr></thead>
+      <tbody>
+        {% for t in trades %}
+        <tr><td>{{ t.executed_at.strftime('%H:%M:%S') }}</td><td class="num">{{ '%.2f' % t.price }}</td><td>{{ t.quantity }}</td></tr>
+        {% else %}<tr><td colspan="3" class="muted">No trades yet</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+</div>
+
+<section class="card">
+  <h2>My orders</h2>
+  <table>
+    <thead><tr><th>#</th><th>Symbol</th><th>Side</th><th>Price</th><th>Qty</th><th>Left</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for o in my_orders %}
+      <tr>
+        <td>{{ o.id }}</td><td>{{ o.symbol }}</td>
+        <td class="{{ 'buy' if o.side == 'BUY' else 'sell' }}">{{ o.side }}</td>
+        <td class="num">{{ '%.2f' % o.price }}</td><td>{{ o.quantity }}</td><td>{{ o.remaining_qty }}</td>
+        <td><span class="status {{ o.status|lower }}">{{ o.status }}</span></td>
+        <td>
+          {% if o.status in ('OPEN', 'PARTIAL') %}
+          <form method="post" action="/orders/{{ o.id }}/cancel" class="inline">
+            <input type="hidden" name="symbol" value="{{ symbol }}">
+            <button type="submit" class="link">Cancel</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}<tr><td colspan="8" class="muted">No orders yet</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+<script src="{{ url_for('static', path='trend.js') }}" defer></script>
+{% endblock %}

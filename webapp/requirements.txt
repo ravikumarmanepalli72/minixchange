@@ -1,0 +1,9 @@
+fastapi==0.165.0
+itsdangerous==2.2.0
+Jinja2==3.1.6
+psycopg==3.3.9
+psycopg-binary==3.3.9
+psycopg-pool==3.3.3
+python-dotenv==1.2.4
+python-multipart==0.0.34
+uvicorn[standard]==0.54.0
