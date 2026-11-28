@@ -34,6 +34,7 @@ date in [CHANGELOG.md](CHANGELOG.md).
 - [x] Podman container for the web app
 - [x] Git repository, Makefile, changelog
 - [x] Technologies document (`README.Technologies.MD`) and `make versions`
+- [x] Setup guide for other users (`README.Setup.MD`)
 - [ ] Replace development passwords and secrets
 - [ ] Database migrations (numbered files plus a `schema_migrations` table)
 - [ ] Automated tests for the matching engine

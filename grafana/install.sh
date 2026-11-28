@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install the MiniXchange live dashboard into the local Grafana.
-#   sudo ~/minixchange/grafana/install.sh
+#   sudo ./grafana/install.sh     (from the project root, or: make grafana)
 #
 # 1. Creates a read-only Postgres role "grafana_ro" (new random password each run).
 #    It can read orders and trades, and users without password_hash.

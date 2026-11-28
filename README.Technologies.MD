@@ -5,6 +5,7 @@ Back to the [project README](README.md).
 
 *Last verified: 2026-11-28, Ubuntu 26.04.1 LTS on WSL 2.6.1.0 (Windows host).*
 Run `make versions` to print the current versions and compare them with this file.
+Paths such as `~/kafka` or `~/de-env` describe the author's machine; they are not part of the repo.
 
 **Status**
 
