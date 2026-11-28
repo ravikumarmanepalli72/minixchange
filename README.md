@@ -14,6 +14,8 @@ webapp/             FastAPI + HTML5 trading app      (see webapp/README.md)
   sql/              database setup and schema
 grafana/            live dashboard + installer       (see grafana/README.md)
 ROADMAP.md          what is built, what is next
+README.Technologies.MD  every piece of software used, with versions
+scripts/            helper scripts (versions.sh)
 CHANGELOG.md        what changed and when
 ```
 
@@ -43,6 +45,8 @@ running the old container.
 6. **No secrets in git.** `.env` is ignored; commit only `.env.example`.
 7. **Grafana's JSON file is the source of truth.** Export UI edits back into
    `grafana/dashboards/`.
+8. **Keep the software list current.** When you install, upgrade or remove anything, update
+   [README.Technologies.MD](README.Technologies.MD) (`make versions` shows what is installed).
 
 ## First-time setup on a new machine
 

@@ -1,9 +1,12 @@
 # MiniXchange helper commands. Run `make` to list them.
 .DEFAULT_GOAL := help
-.PHONY: help up down rebuild logs ps health psql dev grafana
+.PHONY: help versions up down rebuild logs ps health psql dev grafana
 
 help: ## Show this list
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / {printf "  %-9s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+
+versions: ## Print installed software versions (compare with README.Technologies.MD)
+	./scripts/versions.sh
 
 up: ## Start the web app container
 	podman-compose up -d
