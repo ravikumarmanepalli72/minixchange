@@ -8,11 +8,13 @@ streams these tables into Kafka.
 ## First-time setup
 
 ```bash
-~/start_postgres.sh
-sudo -u postgres psql -f sql/00_setup_role_db.sql   # role + database + wal_level=logical
-sudo pg_ctlcluster 18 main restart                   # apply wal_level for Debezium
-cp .env.example .env                                 # then edit SESSION_SECRET
+sudo systemctl enable --now postgresql
+sudo -u postgres psql -v pw='your-password' -f sql/00_setup_role_db.sql   # role + database + wal_level=logical
+sudo systemctl restart postgresql                                          # apply wal_level for Debezium
+cp .env.example .env     # then put the same password in DATABASE_URL and set SESSION_SECRET
 ```
+
+The full step-by-step guide for a new machine is in [../README.Setup.MD](../README.Setup.MD).
 
 The app creates its tables on startup (`sql/01_schema.sql`).
 
@@ -37,5 +39,5 @@ The app creates its tables on startup (`sql/01_schema.sql`).
 
 ## Container (Podman)
 
-From `~/minixchange`: `podman-compose up -d --build` (stack defined in `../compose.yaml`).
+From the project root: `make rebuild` (stack defined in `../compose.yaml`).
 Use `podman-compose`, not `podman compose`, which may call Docker Desktop's `docker-compose`.

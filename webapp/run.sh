@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 if ! pg_isready -q -h localhost -p 5432; then
-    echo "PostgreSQL is not running. Start it with ~/start_postgres.sh" >&2
+    echo "PostgreSQL is not running. Start it with: sudo systemctl start postgresql" >&2
     exit 1
 fi
 

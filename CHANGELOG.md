@@ -4,6 +4,10 @@ Newest first. Add new work under **Unreleased**, then move it under a dated head
 merged.
 
 ## Unreleased
+- Added `README.Setup.MD`, a step-by-step setup guide for a new machine.
+- `00_setup_role_db.sql` accepts the database password (`-v pw=...`); the dev default still works.
+- Removed references to personal helper scripts and a fixed repo location from the docs, `run.sh`
+  and `install.sh`.
 - Added `README.Technologies.MD` (all software used, with versions and status) and
   `make versions` to check it against the machine.
 - Price trend panel shows the current price (latest trade, with an up/down arrow vs the previous trade);

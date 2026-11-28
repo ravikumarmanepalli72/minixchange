@@ -14,6 +14,7 @@ webapp/             FastAPI + HTML5 trading app      (see webapp/README.md)
   sql/              database setup and schema
 grafana/            live dashboard + installer       (see grafana/README.md)
 ROADMAP.md          what is built, what is next
+README.Setup.MD     step-by-step setup for a new machine
 README.Technologies.MD  every piece of software used, with versions
 scripts/            helper scripts (versions.sh)
 CHANGELOG.md        what changed and when
@@ -50,5 +51,5 @@ running the old container.
 
 ## First-time setup on a new machine
 
-See [webapp/README.md](webapp/README.md) (database role, schema, `.env`) and
-[grafana/README.md](grafana/README.md).
+Follow [README.Setup.MD](README.Setup.MD). Details for each part are in
+[webapp/README.md](webapp/README.md) and [grafana/README.md](grafana/README.md).

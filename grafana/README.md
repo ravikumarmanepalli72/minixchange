@@ -4,7 +4,8 @@ Dashboard **MiniXchange: live trading** (`uid: minixchange-live`) reads the web 
 Postgres tables directly and refreshes every 5 seconds.
 
 ```bash
-sudo ~/minixchange/grafana/install.sh     # re-run after editing the dashboard JSON
+make grafana     # from the project root; same as: sudo ./grafana/install.sh
+                 # re-run after editing the dashboard JSON
 ```
 Then open http://localhost:3000/d/minixchange-live.
 
