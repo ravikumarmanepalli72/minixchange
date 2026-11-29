@@ -20,45 +20,22 @@ import logging
 from datetime import timedelta
 
 import pendulum
-from airflow.sdk import dag, get_current_context, task
+from airflow.sdk import dag, task
 from airflow.timetables.interval import CronDataIntervalTimetable
 
 from include import settings
 from include.clickhouse import get_client, run_sql_file
+from include.loading import (ORDER_COLS, TRADE_COLS, WINDOW_CH, WINDOW_PG, ch_params, insert_batches,
+                             window)
 from include.postgres import fetch_batches, scalar
 
 log = logging.getLogger(__name__)
 DB = settings.CLICKHOUSE_DATABASE
 
-ORDER_COLS = ["id", "user_id", "symbol", "side", "price", "quantity", "remaining_qty",
-              "status", "created_at", "updated_at"]
-TRADE_COLS = ["id", "symbol", "price", "quantity", "buy_order_id", "sell_order_id",
-              "buyer_id", "seller_id", "executed_at"]
 DIMENSIONS = {
     "raw_symbols": ("symbols", ["symbol", "short_name", "full_name", "sector", "active", "created_at"], "symbol"),
     "raw_users": ("users", ["id", "username", "created_at"], "id"),
 }
-
-# Postgres compares against these as timestamptz; ClickHouse gets the same instants.
-WINDOW_PG = "{col} >= %s::timestamptz AND {col} < %s::timestamptz"
-WINDOW_CH = "{col} >= {{s:DateTime64(6, 'UTC')}} AND {col} < {{e:DateTime64(6, 'UTC')}}"
-
-
-def _window():
-    ctx = get_current_context()
-    return ctx["data_interval_start"], ctx["data_interval_end"]
-
-
-def _ch_params(start, end) -> dict:
-    return {"s": start.in_tz("UTC").naive(), "e": end.in_tz("UTC").naive()}
-
-
-def _insert(client, table: str, columns: list[str], batches) -> int:
-    total = 0
-    for batch in batches:
-        client.insert(f"{DB}.{table}", batch, column_names=columns)
-        total += len(batch)
-    return total
 
 
 @dag(
@@ -94,33 +71,33 @@ def minixchange_eod_load():
 
     @task
     def load_orders() -> int:
-        start, end = _window()
+        start, end = window()
         query = (f"SELECT {', '.join(ORDER_COLS)} FROM orders WHERE "
                  + WINDOW_PG.format(col="updated_at") + " ORDER BY updated_at, id")
-        n = _insert(get_client(), "raw_orders", ORDER_COLS,
+        n = insert_batches(get_client(), "raw_orders", ORDER_COLS,
                     fetch_batches(query, (start.isoformat(), end.isoformat())))
         log.info("Loaded %d orders updated in [%s, %s)", n, start, end)
         return n
 
     @task
     def load_trades() -> int:
-        start, end = _window()
+        start, end = window()
         if end - start != timedelta(days=1):
             raise ValueError(f"raw_trades is reloaded one day at a time, got {start} to {end}")
         client = get_client()
         client.command(f"ALTER TABLE {DB}.raw_trades DROP PARTITION '{start.in_tz('UTC').format('YYYY-MM-DD')}'")
         query = (f"SELECT {', '.join(TRADE_COLS)} FROM trades WHERE "
                  + WINDOW_PG.format(col="executed_at") + " ORDER BY executed_at, id")
-        n = _insert(client, "raw_trades", TRADE_COLS,
+        n = insert_batches(client, "raw_trades", TRADE_COLS,
                     fetch_batches(query, (start.isoformat(), end.isoformat())))
         log.info("Loaded %d trades executed in [%s, %s)", n, start, end)
         return n
 
     @task
     def verify() -> dict:
-        start, end = _window()
+        start, end = window()
         client = get_client()
-        params = _ch_params(start, end)
+        params = ch_params(start, end)
         pg = (start.isoformat(), end.isoformat())
 
         pg_trades = scalar("SELECT count(*) FROM trades WHERE " + WINDOW_PG.format(col="executed_at"), pg)
