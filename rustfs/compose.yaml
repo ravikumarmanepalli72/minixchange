@@ -1,7 +1,7 @@
 # Local S3-compatible object storage (RustFS), used for the Airflow backups until a real AWS S3
 # bucket is wired in. Start with: make s3-up
 #   S3 API   http://localhost:9100   (9000 is taken by ClickHouse)
-#   Console  http://localhost:9101
+#   Console  http://localhost:9101/rustfs/console/   (log in with the keys below)
 # Login keys come from rustfs/.env (copy .env.example, git-ignored). Data lives in a named volume.
 
 services:

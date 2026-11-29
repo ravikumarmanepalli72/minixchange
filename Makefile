@@ -3,7 +3,7 @@
 .PHONY: help versions airflow-setup airflow-up airflow-down airflow-test s3-up s3-down airflow-test-backup up down rebuild logs ps health psql dev grafana
 
 help: ## Show this list
-	@awk -F ':.*## ' '/^[a-z-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@awk -F ':.*## ' '/^[a-z0-9-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 versions: ## Print installed software versions (compare with README.Technologies.MD)
 	./scripts/versions.sh
@@ -24,7 +24,7 @@ airflow-test: ## Run the EOD load once for a data day: make airflow-test DAY=202
 airflow-test-backup: ## Run the S3 backup once for a data day: make airflow-test-backup DAY=2026-11-21
 	@cd airflow && bash -c 'source env.sh && airflow dags test minixchange_s3_backup $$(date -d "$(DAY) + 1 day" +%F)'
 
-s3-up: ## Start local S3 storage (RustFS): API localhost:9100, console localhost:9101
+s3-up: ## Start local S3 storage (RustFS): API localhost:9100, console localhost:9101/rustfs/console/
 	cd rustfs && podman-compose up -d
 
 s3-down: ## Stop local S3 storage (data is kept in a volume)

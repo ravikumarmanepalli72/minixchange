@@ -86,6 +86,12 @@ prepare_bucket ──┬── backup_orders ───┐
   `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject` on `bucket/*` (plus `s3:PutLifecycleConfiguration`
   and `s3:CreateBucket` if the DAG should set them up), then set in `airflow/.env`: empty `S3_ENDPOINT`,
   `S3_BUCKET`, `S3_REGION`, and the IAM user's `S3_ACCESS_KEY` / `S3_SECRET_KEY`. No code changes.
+- **RustFS console (web UI):** open http://localhost:9101/rustfs/console/ (the bare
+  `http://localhost:9101` may show a blank page). Log in with the access key from `rustfs/.env`
+  (`RUSTFS_ACCESS_KEY`, `minixadmin` by default) and its `RUSTFS_SECRET_KEY`. Browse the bucket
+  `minixchange-backups` for `backups/parquet/...` and `backups/postgres/...`, and download files from there.
+- Not reachable? Run `make s3-up` and check `podman ps` shows `minix-rustfs`. The console listens on
+  `127.0.0.1` only; if the Windows browser cannot reach it, run `wsl --shutdown` from Windows and start WSL again.
 - Read the Parquet files from ClickHouse with `s3(...)`, or with DuckDB or pandas.
 
 ## Setup
