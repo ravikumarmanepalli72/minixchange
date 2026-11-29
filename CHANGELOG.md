@@ -9,6 +9,9 @@ merged.
 - New DAG `minixchange_eod_load`: daily load of orders, trades, symbols and users from Postgres into
   ClickHouse raw tables (`raw_orders`, `raw_trades`, `raw_symbols`, `raw_users`), re-runnable, with a
   `verify` step that compares row counts.
+- New DAG `minixchange_intraday_load`: every 15 minutes, loads the interval's orders and trades into the
+  same raw tables (re-runnable, with a count check). Code shared with the EOD load moved to
+  `airflow/dags/include/loading.py`.
 - Read-only Postgres role `airflow_ro` (`airflow/sql/00_airflow_ro_role.sql`).
 - Added `README.Setup.MD`, a step-by-step setup guide for a new machine.
 - `00_setup_role_db.sql` accepts the database password (`-v pw=...`); the dev default still works.

@@ -29,6 +29,30 @@ create_tables ──┬── load_dimensions (symbols, users) ──┐
 - Table definitions are in `sql/01_clickhouse_raw.sql`. Stocks and users come from the
   Postgres tables, nothing is hard-coded.
 
+## The DAG: `minixchange_intraday_load`
+
+Runs every 15 minutes (at :00, :15, :30, :45) for the 15-minute interval that just ended:
+
+```
+create_tables ──┬── load_orders ──┬── verify
+                └── load_trades ──┘
+```
+
+It fills the same `raw_orders` and `raw_trades` tables as the end-of-day load, so ClickHouse is at
+most about 15 minutes behind Postgres.
+
+- **Orders:** the ones updated in the interval are inserted; the newest version wins (`FINAL`).
+- **Trades:** the interval's rows are deleted, then reloaded, so a re-run does not duplicate them.
+- **Symbols and users** are left to the end-of-day load.
+- **The EOD load reconciles:** it reloads the whole day, which corrects a row that was committed
+  just after its interval closed. Avoid running a backfill of this DAG at midnight, while the EOD
+  load replaces the same day.
+- `verify` compares counts for the interval, like the EOD one.
+
+Try one interval without the scheduler (the manual run loads the 15 minutes **before** the
+slot the date falls in, so `14:15` loads 14:00 to 14:15):
+`cd airflow && source env.sh && airflow dags test minixchange_intraday_load 2026-11-28T14:15:00+00:00`
+
 ## Setup
 
 1. **Read-only Postgres role** (one time, needs sudo). Pick a password:
@@ -60,8 +84,9 @@ test`, the UI's Trigger button) loads the day **before** the date you give it, w
 
 ```
 airflow/
-  dags/minixchange_eod_load.py   the DAG
-  dags/include/                  settings, ClickHouse and Postgres helpers
+  dags/minixchange_eod_load.py        daily load
+  dags/minixchange_intraday_load.py   15-minute load
+  dags/include/                  settings, ClickHouse and Postgres helpers, shared load code
   sql/                           ClickHouse tables, Postgres role
   env.sh setup.sh start.sh stop.sh
   .env.example                   copy to .env (ignored by git)
