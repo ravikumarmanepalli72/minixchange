@@ -84,7 +84,21 @@ installs the data source and dashboard, and restarts Grafana. Open
 http://localhost:3000/d/minixchange-live. On a new Grafana the login is `admin` / `admin` and
 Grafana asks you to change the password.
 
-## 7. Check that it works
+## 7. Airflow end-of-day load (optional)
+
+Needs ClickHouse (https://clickhouse.com/docs/install) running on `localhost:8123`.
+
+```bash
+sudo -u postgres psql -v pw='airflow-password' -d minixchange -f airflow/sql/00_airflow_ro_role.sql
+cp airflow/.env.example airflow/.env      # fill in POSTGRES_PASSWORD and the ClickHouse settings
+make airflow-setup                        # virtual environment + Airflow database
+make airflow-up                           # UI on http://localhost:8090
+```
+
+Then run one day to see it work: `make airflow-test DAY=2026-11-21` and look at
+`minixchange.raw_trades` in ClickHouse. Details are in [airflow/README.md](airflow/README.md).
+
+## 8. Check that it works
 
 ```bash
 make health     # prints {"status":"ok"}
@@ -102,6 +116,7 @@ make            # lists every command
 | Code changes do not show up | Use `make rebuild`. `podman-compose up --build` rebuilds the image but keeps the old container |
 | `podman compose` runs Docker instead | Write `podman-compose` with a hyphen. Docker Desktop's `docker-compose` can be on the WSL path |
 | `systemctl` says the system has not been booted with systemd | WSL: add the `[boot]` block from step 1 and run `wsl --shutdown` |
+| Airflow tasks fail with `Connection refused` for ClickHouse | ClickHouse is not running, or `CLICKHOUSE_*` in `airflow/.env` is wrong |
 | Port 8000, 5432 or 3000 already in use | Stop the other service, or change the port in `compose.yaml` (web app) |
 
 ## Working on the project

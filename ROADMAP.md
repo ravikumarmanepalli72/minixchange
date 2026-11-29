@@ -26,7 +26,10 @@ date in [CHANGELOG.md](CHANGELOG.md).
 - [x] Grafana live dashboard (reads Postgres for now)
 - [ ] Move dashboard panels to the ClickHouse datasource
 - [ ] dbt models and tests on ClickHouse
-- [ ] Airflow: EOD load, dbt run, backups
+- [x] Airflow set up in the repo (`airflow/`, `make airflow-up`)
+- [x] Airflow: EOD load DAG (Postgres to ClickHouse raw tables, with count checks)
+- [ ] Airflow: dbt run after the load
+- [ ] Airflow: backups (Parquet to S3, daily Postgres backup)
 - [ ] ML model: predicted low/high
 - [ ] DBeaver connections documented
 
