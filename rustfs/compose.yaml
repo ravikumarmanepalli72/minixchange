@@ -1,0 +1,21 @@
+# Local S3-compatible object storage (RustFS), used for the Airflow backups until a real AWS S3
+# bucket is wired in. Start with: make s3-up
+#   S3 API   http://localhost:9100   (9000 is taken by ClickHouse)
+#   Console  http://localhost:9101
+# Login keys come from rustfs/.env (copy .env.example, git-ignored). Data lives in a named volume.
+
+services:
+  rustfs:
+    image: docker.io/rustfs/rustfs:latest
+    container_name: minix-rustfs
+    env_file: ./.env
+    network_mode: host          # port mapping needs nftables, which WSL lacks (the web app does the same)
+    environment:
+      RUSTFS_ADDRESS: "127.0.0.1:9100"
+      RUSTFS_CONSOLE_ADDRESS: "127.0.0.1:9101"
+    volumes:
+      - rustfs-data:/data
+    restart: unless-stopped
+
+volumes:
+  rustfs-data:

@@ -4,6 +4,11 @@ Newest first. Add new work under **Unreleased**, then move it under a dated head
 merged.
 
 ## Unreleased
+- New DAG `minixchange_s3_backup`: daily Parquet files (orders, trades, symbols, users) and a full
+  `pg_dump` in an S3 bucket, 30-day expiry, with a `verify` step that re-reads the files.
+- Local S3-compatible storage with RustFS (`rustfs/compose.yaml`, `make s3-up`, `make s3-down`,
+  API `localhost:9100`, console `localhost:9101`); `make airflow-test-backup DAY=` runs one day.
+- `S3_*` settings in `airflow/.env`; `boto3` and `pyarrow` added to the Airflow requirements.
 - Airflow introduced (`airflow/`): own virtual environment (Airflow 3.3.2), `make airflow-setup`,
   `airflow-up`, `airflow-down` and `airflow-test`.
 - New DAG `minixchange_eod_load`: daily load of orders, trades, symbols and users from Postgres into

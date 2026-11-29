@@ -25,17 +25,12 @@ from airflow.timetables.interval import CronDataIntervalTimetable
 
 from include import settings
 from include.clickhouse import get_client, run_sql_file
-from include.loading import (ORDER_COLS, TRADE_COLS, WINDOW_CH, WINDOW_PG, ch_params, insert_batches,
-                             window)
+from include.loading import (DIMENSIONS, ORDER_COLS, TRADE_COLS, WINDOW_CH, WINDOW_PG, ch_params,
+                             insert_batches, window)
 from include.postgres import fetch_batches, scalar
 
 log = logging.getLogger(__name__)
 DB = settings.CLICKHOUSE_DATABASE
-
-DIMENSIONS = {
-    "raw_symbols": ("symbols", ["symbol", "short_name", "full_name", "sector", "active", "created_at"], "symbol"),
-    "raw_users": ("users", ["id", "username", "created_at"], "id"),
-}
 
 
 @dag(
