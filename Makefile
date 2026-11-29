@@ -1,12 +1,25 @@
 # MiniXchange helper commands. Run `make` to list them.
 .DEFAULT_GOAL := help
-.PHONY: help versions up down rebuild logs ps health psql dev grafana
+.PHONY: help versions airflow-setup airflow-up airflow-down airflow-test up down rebuild logs ps health psql dev grafana
 
 help: ## Show this list
-	@awk -F ':.*## ' '/^[a-z-]+:.*## / {printf "  %-9s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@awk -F ':.*## ' '/^[a-z-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 versions: ## Print installed software versions (compare with README.Technologies.MD)
 	./scripts/versions.sh
+
+airflow-setup: ## One-time Airflow setup: virtual environment and metadata database
+	./airflow/setup.sh
+
+airflow-up: ## Start Airflow (UI on http://localhost:8090); ClickHouse must be running
+	./airflow/start.sh
+
+airflow-down: ## Stop Airflow
+	./airflow/stop.sh
+
+DAY ?= $(shell date -d yesterday +%F)
+airflow-test: ## Run the EOD load once for a data day: make airflow-test DAY=2026-11-21
+	@cd airflow && bash -c 'source env.sh && airflow dags test minixchange_eod_load $$(date -d "$(DAY) + 1 day" +%F)'
 
 up: ## Start the web app container
 	podman-compose up -d
