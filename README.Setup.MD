@@ -96,7 +96,8 @@ make airflow-up                           # UI on http://localhost:8090
 ```
 
 Backups to S3 are optional: `cp rustfs/.env.example rustfs/.env`, put the same keys in the `S3_*` lines
-of `airflow/.env`, `make s3-up`, then `make airflow-test-backup DAY=2026-11-21`.
+of `airflow/.env`, `make s3-up`, then `make airflow-test-backup DAY=2026-11-21`. Look at the result in the
+RustFS console: http://localhost:9101/rustfs/console/ (keys from `rustfs/.env`).
 
 Then run one day to see it work: `make airflow-test DAY=2026-11-21` and look at
 `minixchange.raw_trades` in ClickHouse. Details are in [airflow/README.md](airflow/README.md).
@@ -120,6 +121,7 @@ make            # lists every command
 | `podman compose` runs Docker instead | Write `podman-compose` with a hyphen. Docker Desktop's `docker-compose` can be on the WSL path |
 | `systemctl` says the system has not been booted with systemd | WSL: add the `[boot]` block from step 1 and run `wsl --shutdown` |
 | Airflow tasks fail with `Connection refused` for ClickHouse | ClickHouse is not running, or `CLICKHOUSE_*` in `airflow/.env` is wrong |
+| RustFS console (http://localhost:9101/rustfs/console/) does not open | Run `make s3-up` and check `podman ps` shows `minix-rustfs`. Log in with `RUSTFS_ACCESS_KEY` and `RUSTFS_SECRET_KEY` from `rustfs/.env`. A blank page at `:9101` means the path `/rustfs/console/` is missing |
 | Port 8000, 5432 or 3000 already in use | Stop the other service, or change the port in `compose.yaml` (web app) |
 
 ## Working on the project

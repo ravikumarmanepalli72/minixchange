@@ -4,6 +4,7 @@ Newest first. Add new work under **Unreleased**, then move it under a dated head
 merged.
 
 ## Unreleased
+- Documented how to open the RustFS console (`http://localhost:9101/rustfs/console/`, login and troubleshooting).
 - New DAG `minixchange_s3_backup`: daily Parquet files (orders, trades, symbols, users) and a full
   `pg_dump` in an S3 bucket, 30-day expiry, with a `verify` step that re-reads the files.
 - Local S3-compatible storage with RustFS (`rustfs/compose.yaml`, `make s3-up`, `make s3-down`,
