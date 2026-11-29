@@ -1,0 +1,5 @@
+# Airflow virtual environment (.venv). setup.sh installs this with Airflow's official constraints file.
+apache-airflow==3.3.2
+clickhouse-connect
+psycopg[binary]
+python-dotenv

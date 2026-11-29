@@ -13,6 +13,7 @@ Makefile            everyday commands, run `make`
 webapp/             FastAPI + HTML5 trading app      (see webapp/README.md)
   sql/              database setup and schema
 grafana/            live dashboard + installer       (see grafana/README.md)
+airflow/            Airflow DAGs: end-of-day load      (see airflow/README.md)
 ROADMAP.md          what is built, what is next
 README.Setup.MD     step-by-step setup for a new machine
 README.Technologies.MD  every piece of software used, with versions
@@ -27,6 +28,7 @@ make rebuild    # after any webapp code change: new image + new container + heal
 make logs       # follow the app log
 make psql       # SQL prompt on the minixchange database
 make grafana    # refresh the Grafana dashboard (needs sudo)
+make airflow-up # start Airflow (UI on :8090), make airflow-down to stop
 ```
 Use `make rebuild`, not `podman-compose up --build` alone: that rebuilds the image but keeps
 running the old container.

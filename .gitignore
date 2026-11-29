@@ -1,6 +1,10 @@
 # secrets and local config
 .env
 
+# Airflow runtime files
+.airflow/
+airflow/logs/
+
 # Python
 .venv/
 __pycache__/

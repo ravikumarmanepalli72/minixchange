@@ -3,7 +3,7 @@
 Every piece of software the project uses, with the version found on this machine.
 Back to the [project README](README.md).
 
-*Last verified: 2026-11-28, Ubuntu 26.04.1 LTS on WSL 2.6.1.0 (Windows host).*
+*Last verified: 2026-11-29, Ubuntu 26.04.1 LTS on WSL 2.6.1.0 (Windows host).*
 Run `make versions` to print the current versions and compare them with this file.
 Paths such as `~/kafka` or `~/de-env` describe the author's machine; they are not part of the repo.
 
@@ -55,7 +55,8 @@ in the local `.venv` (Python 3.14.4).
 | PostgreSQL | 18.6 | In use | OLTP database `minixchange`: `symbols`, `users`, `orders`, `trades`. Uses advisory locks for order matching and `wal_level=logical` for CDC |
 | psql | 18.6 | In use | Command-line client (`make psql`) |
 | ClickHouse | 26.11.1.147 | Installed | Analytics store (server is not running yet; `~/start_clickhouse.sh` starts it) |
-| clickhouse-connect | 1.9.0 | Installed | Python client for ClickHouse (in `~/de-env`) |
+| clickhouse-connect | 1.8.0 (`airflow/.venv`), 1.9.0 (`~/de-env`) | In use | Python client the Airflow DAG uses to load ClickHouse |
+| psycopg | 3.3.5 (`airflow/.venv`) | In use | Reads Postgres inside the Airflow DAG |
 
 ## 4. Streaming
 
@@ -71,7 +72,8 @@ in the local `.venv` (Python 3.14.4).
 
 | Software | Version | Status | Used for |
 |---|---|---|---|
-| Apache Airflow | 3.0.6 (`~/airflow_venv`) and 3.3.2 (`~/de-env`) | Installed | Workflow scheduler; demo DAGs in `~/airflow_demo` |
+| Apache Airflow | 3.3.2 (`airflow/.venv`) | In use | Runs the `minixchange_eod_load` DAG (Postgres to ClickHouse); UI on port 8090 |
+| Apache Airflow (other installs) | 3.0.6 (`~/airflow_venv`), 3.3.2 (`~/de-env`) | Installed | Practice installs; demo DAGs in `~/airflow_demo` |
 | dbt-core | 1.12.5 (`~/de-env`) | Installed | Transformations and tests |
 | dbt-duckdb | 1.11.0 | Installed | dbt adapter used for local practice |
 | dbt-clickhouse | | Planned | dbt adapter needed for the ClickHouse models |
@@ -105,6 +107,7 @@ in the local `.venv` (Python 3.14.4).
 | 8000 | MiniXchange web app |
 | 5432 | PostgreSQL |
 | 3000 | Grafana |
+| 8090 | Airflow UI |
 | 8123 | ClickHouse HTTP |
 | 9092 | Kafka |
 | 8081 | Kafbat UI |
