@@ -3,3 +3,5 @@ apache-airflow==3.3.2
 clickhouse-connect
 psycopg[binary]
 python-dotenv
+boto3
+pyarrow

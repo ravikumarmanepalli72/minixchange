@@ -10,6 +10,12 @@ ORDER_COLS = ["id", "user_id", "symbol", "side", "price", "quantity", "remaining
 TRADE_COLS = ["id", "symbol", "price", "quantity", "buy_order_id", "sell_order_id",
               "buyer_id", "seller_id", "executed_at"]
 
+# Small tables copied in full: target table -> (source table, columns, order by). Users never include password hashes.
+DIMENSIONS = {
+    "raw_symbols": ("symbols", ["symbol", "short_name", "full_name", "sector", "active", "created_at"], "symbol"),
+    "raw_users": ("users", ["id", "username", "created_at"], "id"),
+}
+
 # Postgres compares against these as timestamptz; ClickHouse gets the same instants.
 WINDOW_PG = "{col} >= %s::timestamptz AND {col} < %s::timestamptz"
 WINDOW_CH = "{col} >= {{s:DateTime64(6, 'UTC')}} AND {col} < {{e:DateTime64(6, 'UTC')}}"

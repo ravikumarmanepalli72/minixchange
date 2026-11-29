@@ -25,7 +25,8 @@ Paths such as `~/kafka` or `~/de-env` describe the author's machine; they are no
 | podman-compose | 1.5.0 | In use | Starts the stack from `compose.yaml` |
 | Buildah | 1.42.1 | In use | Image builder used by Podman |
 | `python:3.12-slim` image | Python 3.12.16 on Debian 13 | In use | Base of the web app image |
-| AWS S3 | | Planned | ClickHouse hot/cold disk, archive and backups (Parquet) |
+| RustFS | latest image | In use | Local S3-compatible storage for the Airflow backups (`make s3-up`, `rustfs/compose.yaml`) |
+| AWS S3 | | Planned | Real bucket for the backups (only `airflow/.env` changes) and the ClickHouse hot/cold disk |
 
 ## 2. Web app (OLTP layer)
 

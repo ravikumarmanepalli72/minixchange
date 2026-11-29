@@ -53,6 +53,41 @@ Try one interval without the scheduler (the manual run loads the 15 minutes **be
 slot the date falls in, so `14:15` loads 14:00 to 14:15):
 `cd airflow && source env.sh && airflow dags test minixchange_intraday_load 2026-11-28T14:15:00+00:00`
 
+## The DAG: `minixchange_s3_backup`
+
+Runs daily for the UTC day that just ended and writes to the S3 bucket (`S3_BUCKET`):
+
+```
+prepare_bucket ──┬── backup_orders ───┐
+                 ├── backup_trades ───┤
+                 ├── backup_dimensions┼── verify
+                 └── dump_postgres ───┘
+```
+
+| Object | Content |
+|---|---|
+| `backups/parquet/{orders,trades}/dt=<day>/` | orders updated and trades executed that day |
+| `backups/parquet/{symbols,users}/dt=<day>/` | full tables (users without password hashes) |
+| `backups/postgres/dt=<day>/minixchange.dump` | `pg_dump` of the whole database. **It contains password hashes.** |
+
+- **Safe to repeat:** a re-run overwrites that day's objects.
+- **Expiry:** `prepare_bucket` creates the bucket and expires `backups/` after `S3_RETENTION_DAYS` (30).
+- **`verify`** re-reads every Parquet file, compares its row count with Postgres, and runs
+  `pg_restore --list` on the dump.
+- Run one day: `make airflow-test-backup DAY=2026-11-28`.
+
+### S3 storage
+
+- **Local (default):** `make s3-up` starts RustFS in Podman (API http://localhost:9100, console
+  http://localhost:9101). Keys are in `rustfs/.env` (copy `rustfs/.env.example`); use the same
+  values as `S3_ACCESS_KEY` and `S3_SECRET_KEY` in `airflow/.env`. Data is kept in the Podman volume
+  `rustfs_rustfs-data`, so `make s3-down` does not delete it.
+- **AWS S3:** create the bucket and an IAM user allowed `s3:ListBucket` on the bucket and
+  `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject` on `bucket/*` (plus `s3:PutLifecycleConfiguration`
+  and `s3:CreateBucket` if the DAG should set them up), then set in `airflow/.env`: empty `S3_ENDPOINT`,
+  `S3_BUCKET`, `S3_REGION`, and the IAM user's `S3_ACCESS_KEY` / `S3_SECRET_KEY`. No code changes.
+- Read the Parquet files from ClickHouse with `s3(...)`, or with DuckDB or pandas.
+
 ## Setup
 
 1. **Read-only Postgres role** (one time, needs sudo). Pick a password:
@@ -86,6 +121,7 @@ test`, the UI's Trigger button) loads the day **before** the date you give it, w
 airflow/
   dags/minixchange_eod_load.py        daily load
   dags/minixchange_intraday_load.py   15-minute load
+  dags/minixchange_s3_backup.py       daily backup to S3
   dags/include/                  settings, ClickHouse and Postgres helpers, shared load code
   sql/                           ClickHouse tables, Postgres role
   env.sh setup.sh start.sh stop.sh

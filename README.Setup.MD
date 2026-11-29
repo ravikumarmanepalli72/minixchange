@@ -95,6 +95,9 @@ make airflow-setup                        # virtual environment + Airflow databa
 make airflow-up                           # UI on http://localhost:8090
 ```
 
+Backups to S3 are optional: `cp rustfs/.env.example rustfs/.env`, put the same keys in the `S3_*` lines
+of `airflow/.env`, `make s3-up`, then `make airflow-test-backup DAY=2026-11-21`.
+
 Then run one day to see it work: `make airflow-test DAY=2026-11-21` and look at
 `minixchange.raw_trades` in ClickHouse. Details are in [airflow/README.md](airflow/README.md).
 

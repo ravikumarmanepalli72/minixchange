@@ -30,7 +30,8 @@ date in [CHANGELOG.md](CHANGELOG.md).
 - [x] Airflow: EOD load DAG (Postgres to ClickHouse raw tables, with count checks)
 - [x] Airflow: intraday load DAG every 15 minutes (orders and trades into ClickHouse)
 - [ ] Airflow: dbt run after the load
-- [ ] Airflow: backups (Parquet to S3, daily Postgres backup)
+- [x] Airflow: daily backup DAG (Parquet and a `pg_dump` to S3, local RustFS first)
+- [ ] Airflow: point the backups at a real AWS S3 bucket
 - [ ] ML model: predicted low/high
 - [ ] DBeaver connections documented
 
