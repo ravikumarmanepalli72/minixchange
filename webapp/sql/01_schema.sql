@@ -101,3 +101,26 @@ CREATE TABLE IF NOT EXISTS trades (
 );
 
 CREATE INDEX IF NOT EXISTS trades_symbol_idx ON trades (symbol, executed_at DESC);
+
+-- Pre-trade limits read by the Java risk service (riskservice/). One default row (symbol IS NULL)
+-- plus optional per-symbol rows; a symbol's row wins over the default.
+-- Change a limit:  UPDATE risk_limits SET max_quantity = 5000 WHERE symbol IS NULL;
+-- Override one:    INSERT INTO risk_limits (symbol, max_quantity, max_notional, price_band_percent, max_open_orders)
+--                  VALUES ('TSLA', 2000, 500000, 5, 20);
+CREATE TABLE IF NOT EXISTS risk_limits (
+    id                  BIGSERIAL PRIMARY KEY,
+    symbol              TEXT REFERENCES symbols(symbol),
+    max_quantity        INTEGER       NOT NULL CHECK (max_quantity > 0),
+    max_notional        NUMERIC(18,4) NOT NULL CHECK (max_notional > 0),
+    price_band_percent  NUMERIC(5,2)  NOT NULL CHECK (price_band_percent > 0 AND price_band_percent <= 100),
+    max_open_orders     INTEGER       NOT NULL CHECK (max_open_orders > 0),
+    updated_at          TIMESTAMPTZ   NOT NULL DEFAULT now()
+);
+
+-- At most one default row and one row per symbol.
+CREATE UNIQUE INDEX IF NOT EXISTS risk_limits_symbol_uq ON risk_limits ((COALESCE(symbol, '')));
+
+-- Starting values for the demo, meant to be tuned.
+INSERT INTO risk_limits (symbol, max_quantity, max_notional, price_band_percent, max_open_orders)
+VALUES (NULL, 10000, 1000000, 10.00, 50)
+ON CONFLICT ((COALESCE(symbol, ''))) DO NOTHING;

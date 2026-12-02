@@ -39,7 +39,7 @@ date in [CHANGELOG.md](CHANGELOG.md).
 Contract and plan: [riskservice/](riskservice/README.md). The browser calls the web app, the web app
 calls the Java service (server to server), the Java service reads Postgres.
 - [x] OpenAPI contract: `POST /api/v1/orders/check`, `GET /api/v1/symbols/{symbol}/summary`, health
-- [ ] `risk_limits` table in Postgres (default row plus per-symbol overrides), seeded; no limits in code
+- [x] `risk_limits` table in Postgres (default row plus per-symbol overrides), seeded; no limits in code
 - [ ] Spring Boot skeleton: Maven, Java 21, Actuator health, container in the compose stack (port 8082)
 - [ ] `POST /api/v1/orders/check` with the six rules, reading `symbols`, `orders`, `trades`, `risk_limits`
 - [ ] `GET /api/v1/symbols/{symbol}/summary`

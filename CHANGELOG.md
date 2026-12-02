@@ -4,6 +4,8 @@ Newest first. Add new work under **Unreleased**, then move it under a dated head
 merged.
 
 ## Unreleased
+- New Postgres table `risk_limits` (default row plus per-symbol overrides) for the Java risk service, created by
+  `webapp/sql/01_schema.sql` with starting limits: 10 000 shares, 1 000 000 notional, 10% price band, 50 open orders.
 - Added `riskservice/`: OpenAPI contract (`openapi.yaml`) and build plan for a Java (Spring Boot) web
   service that the web app calls before placing an order (pre-trade check, symbol summary). Roadmap
   section "Java risk service". No Java code yet. Listed RustFS and the planned risk service ports.
