@@ -4,6 +4,9 @@ Newest first. Add new work under **Unreleased**, then move it under a dated head
 merged.
 
 ## Unreleased
+- Added `riskservice/`: OpenAPI contract (`openapi.yaml`) and build plan for a Java (Spring Boot) web
+  service that the web app calls before placing an order (pre-trade check, symbol summary). Roadmap
+  section "Java risk service". No Java code yet. Listed RustFS and the planned risk service ports.
 - Documented how to open the RustFS console (`http://localhost:9101/rustfs/console/`, login and troubleshooting).
 - New DAG `minixchange_s3_backup`: daily Parquet files (orders, trades, symbols, users) and a full
   `pg_dump` in an S3 bucket, 30-day expiry, with a `verify` step that re-reads the files.

@@ -13,7 +13,8 @@ Makefile            everyday commands, run `make`
 webapp/             FastAPI + HTML5 trading app      (see webapp/README.md)
   sql/              database setup and schema
 grafana/            live dashboard + installer       (see grafana/README.md)
-airflow/            Airflow DAGs: end-of-day load      (see airflow/README.md)
+airflow/            Airflow DAGs: loads and S3 backup  (see airflow/README.md)
+riskservice/        Java risk service: API contract and plan (see riskservice/README.md)
 ROADMAP.md          what is built, what is next
 README.Setup.MD     step-by-step setup for a new machine
 README.Technologies.MD  every piece of software used, with versions

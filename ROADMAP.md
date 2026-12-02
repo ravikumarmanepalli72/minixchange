@@ -35,6 +35,20 @@ date in [CHANGELOG.md](CHANGELOG.md).
 - [ ] ML model: predicted low/high
 - [ ] DBeaver connections documented
 
+## Java risk service (web app calls a Java web service)
+Contract and plan: [riskservice/](riskservice/README.md). The browser calls the web app, the web app
+calls the Java service (server to server), the Java service reads Postgres.
+- [x] OpenAPI contract: `POST /api/v1/orders/check`, `GET /api/v1/symbols/{symbol}/summary`, health
+- [ ] `risk_limits` table in Postgres (default row plus per-symbol overrides), seeded; no limits in code
+- [ ] Spring Boot skeleton: Maven, Java 21, Actuator health, container in the compose stack (port 8082)
+- [ ] `POST /api/v1/orders/check` with the six rules, reading `symbols`, `orders`, `trades`, `risk_limits`
+- [ ] `GET /api/v1/symbols/{symbol}/summary`
+- [ ] API-key check between the services, `X-Request-Id` in both services' logs
+- [ ] Web app client: call before placing an order, with timeout and the agreed fail policy
+- [ ] Trading page shows the decision and reasons without a page reload
+- [ ] Tests: Java unit tests, contract test against `openapi.yaml`, one end-to-end test
+- [ ] Setup guide and technologies list updated; `make risk-up` and `make risk-test`
+
 ## Housekeeping
 - [x] Podman container for the web app
 - [x] Git repository, Makefile, changelog
