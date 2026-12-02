@@ -34,7 +34,7 @@ Postgres :5432               symbols, orders, trades, risk_limits
 | Limits live in the database | Per the project rule that reference data comes from tables, not code: the service reads `symbols` and a `risk_limits` table, so changing a limit is an `UPDATE`. |
 | Errors use `application/problem+json` (RFC 9457) | One predictable error shape, with `requestId` for log lookup. |
 
-## The `risk_limits` table (to be created)
+## The `risk_limits` table (created in `webapp/sql/01_schema.sql`)
 
 One default row (symbol empty) and optional rows per symbol; the symbol's row wins.
 
@@ -62,7 +62,7 @@ and no retry on the order check (a retry could hide a slow service) but one retr
 
 Each step is one branch and one pull request, as in the rest of the project (see [ROADMAP.md](../ROADMAP.md)).
 
-1. **Database:** `risk_limits` table and seed, added to the schema the web app applies on startup.
+1. **Database (done):** `risk_limits` table and seed, added to the schema the web app applies on startup.
 2. **Skeleton:** Maven project, Java 21, Spring Boot, Actuator health, configuration from environment
    (database URL, `RISK_API_KEY`), a Containerfile, a service in `compose.yaml` on port 8082 with host
    networking, `make risk-up` / `risk-down`. Check: `/actuator/health` returns `UP`.
