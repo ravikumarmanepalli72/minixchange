@@ -4,6 +4,9 @@ Newest first. Add new work under **Unreleased**, then move it under a dated head
 merged.
 
 ## Unreleased
+- Java risk service skeleton (`riskservice/`): Spring Boot 3.5.16 on Java 21, built and run in a container
+  (no Java or Maven needed on the machine), `/actuator/health` on `localhost:8082` (503 `DOWN` when Postgres is
+  unreachable). New commands `make risk-up`, `risk-down`, `risk-logs`, `risk-health`. No order check yet.
 - New Postgres table `risk_limits` (default row plus per-symbol overrides) for the Java risk service, created by
   `webapp/sql/01_schema.sql` with starting limits: 10 000 shares, 1 000 000 notional, 10% price band, 50 open orders.
 - Added `riskservice/`: OpenAPI contract (`openapi.yaml`) and build plan for a Java (Spring Boot) web

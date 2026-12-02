@@ -1,0 +1,25 @@
+# Configuration comes from the environment (riskservice/.env), see .env.example.
+spring:
+  application:
+    name: riskservice
+  datasource:
+    url: ${RISK_DB_URL:jdbc:postgresql://localhost:5432/minixchange}
+    username: ${RISK_DB_USER:minix}
+    password: ${RISK_DB_PASSWORD:}
+    hikari:
+      # Start even when Postgres is down; /actuator/health then reports DOWN (503) instead of the service crashing.
+      initialization-fail-timeout: -1
+      maximum-pool-size: 5
+
+server:
+  port: ${RISK_PORT:8082}
+  address: ${RISK_BIND:127.0.0.1}   # local only: the web app calls this service server to server
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never           # body is just {"status":"UP"} or {"status":"DOWN"}, as in openapi.yaml

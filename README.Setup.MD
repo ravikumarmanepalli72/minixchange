@@ -102,6 +102,18 @@ RustFS console: http://localhost:9101/rustfs/console/ (keys from `rustfs/.env`).
 Then run one day to see it work: `make airflow-test DAY=2026-11-21` and look at
 `minixchange.raw_trades` in ClickHouse. Details are in [airflow/README.md](airflow/README.md).
 
+## 7b. Java risk service (optional)
+
+Needs only Podman: Maven and Java 21 run inside the image build.
+
+```bash
+cp riskservice/.env.example riskservice/.env   # fill in RISK_DB_PASSWORD (the app database password) and RISK_API_KEY
+make risk-up
+make risk-health                               # {"status":"UP"}
+```
+
+The `risk_limits` table it will read is created by the web app on startup. Details: [riskservice/README.md](riskservice/README.md).
+
 ## 8. Check that it works
 
 ```bash

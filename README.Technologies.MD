@@ -49,15 +49,15 @@ in the local `.venv` (Python 3.14.4).
 | HTML5, CSS3, JavaScript | | Pages, styling and the trend chart (plain SVG, no libraries, no CDN) |
 | scrypt (Python `hashlib`) | | Password hashing |
 
-## 2b. Risk service (Java web service, planned)
+## 2b. Risk service (Java web service)
 
-Contract in `riskservice/openapi.yaml`, plan in `riskservice/README.md`.
+Skeleton running (health only). Contract in `riskservice/openapi.yaml`, plan in `riskservice/README.md`.
 
 | Software | Version | Status | Used for |
 |---|---|---|---|
-| Java (OpenJDK) | 21 LTS | Planned | Runs the risk service |
-| Spring Boot | 3.x | Planned | REST endpoints, validation, Actuator health |
-| Maven | 3.9.x | Planned | Build of the Java service |
+| Java (Eclipse Temurin) | 21 (container image only) | In use | Builds and runs the risk service; not installed on the host |
+| Spring Boot | 3.5.16 | In use | REST endpoints, validation, Actuator health |
+| Maven | 3.9.x (container image only) | In use | Build of the Java service |
 
 ## 3. Databases
 
@@ -122,7 +122,7 @@ Contract in `riskservice/openapi.yaml`, plan in `riskservice/README.md`.
 | 8123 | ClickHouse HTTP |
 | 9092 | Kafka |
 | 8081 | Kafbat UI |
-| 8082 | Risk service (Java, planned) |
+| 8082 | Risk service (Java) |
 | 9100 / 9101 | RustFS S3 API / console |
 
 ## 9. Related project

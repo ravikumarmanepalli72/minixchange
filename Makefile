@@ -1,6 +1,6 @@
 # MiniXchange helper commands. Run `make` to list them.
 .DEFAULT_GOAL := help
-.PHONY: help versions airflow-setup airflow-up airflow-down airflow-test s3-up s3-down airflow-test-backup up down rebuild logs ps health psql dev grafana
+.PHONY: help versions airflow-setup airflow-up airflow-down airflow-test risk-up risk-down risk-logs risk-health s3-up s3-down airflow-test-backup up down rebuild logs ps health psql dev grafana
 
 help: ## Show this list
 	@awk -F ':.*## ' '/^[a-z0-9-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -23,6 +23,18 @@ airflow-test: ## Run the EOD load once for a data day: make airflow-test DAY=202
 
 airflow-test-backup: ## Run the S3 backup once for a data day: make airflow-test-backup DAY=2026-11-21
 	@cd airflow && bash -c 'source env.sh && airflow dags test minixchange_s3_backup $$(date -d "$(DAY) + 1 day" +%F)'
+
+risk-up: ## Build and start the Java risk service (http://localhost:8082/actuator/health)
+	cd riskservice && podman-compose down && podman-compose up -d --build
+
+risk-down: ## Stop the Java risk service
+	cd riskservice && podman-compose down
+
+risk-logs: ## Follow the Java risk service log
+	podman logs -f minix-riskservice
+
+risk-health: ## Ask the risk service for its health
+	@curl -s -w '  (HTTP %{http_code})\n' http://localhost:8082/actuator/health
 
 s3-up: ## Start local S3 storage (RustFS): API localhost:9100, console localhost:9101/rustfs/console/
 	cd rustfs && podman-compose up -d

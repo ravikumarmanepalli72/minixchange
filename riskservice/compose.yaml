@@ -1,0 +1,14 @@
+# Java risk service. Start with: make risk-up   (http://localhost:8082/actuator/health)
+# Host networking, like the web app: it reaches Postgres on localhost:5432.
+# Settings come from riskservice/.env (copy .env.example; git-ignored).
+
+services:
+  riskservice:
+    build:
+      context: .
+      dockerfile: Containerfile
+    image: localhost/minixchange-riskservice:latest
+    container_name: minix-riskservice
+    network_mode: host
+    env_file: ./.env
+    restart: unless-stopped

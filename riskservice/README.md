@@ -2,7 +2,7 @@
 
 A small Java web service that the trading web app calls **before it places an order**, to answer
 "would this order be accepted right now, and if not, why?". It is also the worked example of the
-website calling a Java web service. **Status: contract only, no Java code yet.**
+website calling a Java web service. **Status: contract and a running skeleton (health check only); the order check is not built yet.**
 
 The contract is [openapi.yaml](openapi.yaml). View it with any OpenAPI viewer (for example paste it
 into https://editor.swagger.io, or later serve it from the service itself).
@@ -21,6 +21,19 @@ Java risk service :8082      Spring Boot; rules and limits
    ▼
 Postgres :5432               symbols, orders, trades, risk_limits
 ```
+
+## Run it
+
+```bash
+cp riskservice/.env.example riskservice/.env     # fill in RISK_DB_PASSWORD and RISK_API_KEY
+make risk-up                                     # builds the image (Maven runs inside it) and starts it
+make risk-health                                 # {"status":"UP"}  (HTTP 200)
+make risk-logs                                   # follow the log;  make risk-down stops it
+```
+
+Nothing needs installing on the machine: the Containerfile compiles and tests the code with Maven on
+Java 21, then runs it on a small JRE as a non-root user. It listens on `127.0.0.1:8082` only. Until the
+read-only role from build step 5 exists, it connects as the app role `minix` (like Airflow did at first).
 
 ## Decisions
 
@@ -63,9 +76,9 @@ and no retry on the order check (a retry could hide a slow service) but one retr
 Each step is one branch and one pull request, as in the rest of the project (see [ROADMAP.md](../ROADMAP.md)).
 
 1. **Database (done):** `risk_limits` table and seed, added to the schema the web app applies on startup.
-2. **Skeleton:** Maven project, Java 21, Spring Boot, Actuator health, configuration from environment
-   (database URL, `RISK_API_KEY`), a Containerfile, a service in `compose.yaml` on port 8082 with host
-   networking, `make risk-up` / `risk-down`. Check: `/actuator/health` returns `UP`.
+2. **Skeleton (done):** Maven project, Java 21, Spring Boot, Actuator health, configuration from environment
+   (database URL, `RISK_API_KEY`), a Containerfile, its own `riskservice/compose.yaml` on port 8082 with host
+   networking (like `rustfs/`), `make risk-up` / `risk-down`. Check: `/actuator/health` returns `UP`.
 3. **Order check:** the six rules from the contract, validation with field-level `400` errors, problem
    responses. Check: every example in `openapi.yaml` returns exactly the documented body.
 4. **Symbol summary:** read-only query on `trades`, `null` prices when there were no trades.
