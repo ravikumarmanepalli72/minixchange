@@ -1,0 +1,331 @@
+openapi: 3.0.3
+info:
+  title: MiniXchange Risk Service
+  version: 0.1.0
+  description: |
+    Java (Spring Boot) web service that the MiniXchange web app calls before it places an order.
+
+    **Who calls it:** only the FastAPI web app, server to server. The browser never calls this service,
+    so there is no CORS and the user id always comes from the logged-in session, never from the page.
+
+    **The check is advisory.** It answers "would this order be accepted right now?" but does not reserve
+    anything. The web app still places the order through the matching engine afterwards, so limits that
+    must never be breached are also enforced there.
+
+    **Rules and limits come from the database**, not from code: the `symbols` table (known and active
+    stocks) and a `risk_limits` table (a default row plus optional per-symbol overrides). Changing a
+    limit is an `UPDATE`, not a deployment.
+
+    **Decisions are not errors.** A rejected order is a normal `200` response with `allowed: false` and
+    the reasons. `4xx`/`5xx` mean the request or the service itself has a problem.
+
+    **Money and quantities.** Prices travel as strings with at most 4 decimals (the `NUMERIC(18,4)` of
+    the database) so no precision is lost in JSON. Quantities are whole numbers.
+  contact:
+    name: MiniXchange
+servers:
+  - url: http://localhost:8082
+    description: "Local development (8081 is kept for Kafbat UI; see the ports table in README.Technologies.MD)"
+tags:
+  - name: Orders
+    description: Pre-trade checks
+  - name: Market
+    description: Read-only market data
+  - name: Operations
+    description: Health
+security:
+  - ApiKey: []
+paths:
+  /api/v1/orders/check:
+    post:
+      tags: [Orders]
+      operationId: checkOrder
+      summary: Check an order before it is placed
+      description: |
+        Applies the risk rules to one limit order and returns the decision. Every failed rule is listed,
+        not only the first one, so the page can show all the reasons at once.
+
+        | Code | Rule |
+        |---|---|
+        | `SYMBOL_INACTIVE` | the symbol exists but `symbols.active` is false |
+        | `QUANTITY_LIMIT` | quantity is above `max_quantity` |
+        | `NOTIONAL_LIMIT` | price x quantity is above `max_notional` |
+        | `PRICE_BAND` | price differs from the last trade price by more than `price_band_percent` (skipped when the symbol has no trades yet) |
+        | `OPEN_ORDER_LIMIT` | the user already has `max_open_orders` OPEN or PARTIAL orders |
+        | `SELF_TRADE` | the order would match one of the user's own resting orders on the other side |
+
+        An unknown symbol is not a rule outcome but a bad request (`400`), and an unknown user is `404`.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCheckRequest'
+            examples:
+              buy:
+                summary: A normal buy order
+                value: {userId: 7, symbol: F, side: BUY, price: "11.2500", quantity: 100}
+      responses:
+        '200':
+          description: The decision (allowed or not)
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderCheckResponse'
+              examples:
+                allowed:
+                  summary: Order is acceptable
+                  value:
+                    allowed: true
+                    reasons: []
+                    referencePrice: "11.2000"
+                    limits: {maxQuantity: 10000, maxNotional: "1000000.0000", priceBandPercent: "10.00", maxOpenOrders: 50}
+                    checkedAt: "2026-12-02T10:15:30.123Z"
+                rejected:
+                  summary: Two rules failed
+                  value:
+                    allowed: false
+                    reasons:
+                      - {code: QUANTITY_LIMIT, message: "Quantity 50000 is above the limit of 10000", limit: "10000", actual: "50000"}
+                      - {code: PRICE_BAND, message: "Price 15.0000 is 33.93% from the last trade price 11.2000; the limit is 10.00%", limit: "10.00", actual: "33.93"}
+                    referencePrice: "11.2000"
+                    limits: {maxQuantity: 10000, maxNotional: "1000000.0000", priceBandPercent: "10.00", maxOpenOrders: 50}
+                    checkedAt: "2026-12-02T10:15:30.123Z"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/symbols/{symbol}/summary:
+    get:
+      tags: [Market]
+      operationId: getSymbolSummary
+      summary: Price summary for one symbol
+      description: |
+        Last price and the open, high, low, volume and trade count over the last `minutes` minutes,
+        computed from the `trades` table. Price fields are `null` when there were no trades.
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Symbol'}
+        - name: minutes
+          in: query
+          description: Look-back window
+          schema: {type: integer, minimum: 1, maximum: 1440, default: 60}
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: The summary
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SymbolSummary'
+              example:
+                symbol: F
+                shortName: Ford
+                sector: Automobile
+                active: true
+                windowMinutes: 60
+                lastPrice: "11.2000"
+                open: "11.0500"
+                high: "11.3000"
+                low: "11.0000"
+                volume: 1840
+                tradeCount: 23
+                asOf: "2026-12-02T10:15:30.123Z"
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /actuator/health:
+    get:
+      tags: [Operations]
+      operationId: health
+      summary: Health check (Spring Boot Actuator)
+      description: |
+        Used by `make health`-style checks and the container health check. No API key needed. Reports
+        `DOWN` when the service cannot reach Postgres.
+      security: []
+      responses:
+        '200':
+          description: Service and database are up
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+              example: {status: UP}
+        '503':
+          description: Service is up but Postgres is not reachable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+              example: {status: DOWN}
+components:
+  securitySchemes:
+    ApiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: Shared secret between the web app and this service (`RISK_API_KEY`, kept in git-ignored `.env` files).
+  parameters:
+    RequestId:
+      name: X-Request-Id
+      in: header
+      required: false
+      description: Correlation id chosen by the caller. Logged by both services and echoed back; generated when missing.
+      schema: {type: string, maxLength: 64, example: 5b0c6a7e-6f7b-4a43-9a1c-1f2f6a0f3c11}
+  headers:
+    RequestId:
+      description: The correlation id of this request
+      schema: {type: string}
+  schemas:
+    Symbol:
+      type: string
+      pattern: '^[A-Z][A-Z0-9.]{0,9}$'
+      description: Stock code as stored in `symbols.symbol` (upper case)
+      example: F
+    Price:
+      type: string
+      pattern: '^\d{1,14}(\.\d{1,4})?$'
+      description: Positive decimal with at most 4 decimals, sent as a string
+      example: "11.2500"
+    OrderCheckRequest:
+      type: object
+      required: [userId, symbol, side, price, quantity]
+      additionalProperties: false
+      properties:
+        userId:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Taken by the web app from the session, never from the browser
+        symbol: {$ref: '#/components/schemas/Symbol'}
+        side: {type: string, enum: [BUY, SELL]}
+        price: {$ref: '#/components/schemas/Price'}
+        quantity: {type: integer, format: int32, minimum: 1}
+    OrderCheckResponse:
+      type: object
+      required: [allowed, reasons, limits, checkedAt]
+      properties:
+        allowed:
+          type: boolean
+          description: True when no rule failed
+        reasons:
+          type: array
+          description: Empty when `allowed` is true
+          items: {$ref: '#/components/schemas/Reason'}
+        referencePrice:
+          allOf:
+            - $ref: '#/components/schemas/Price'
+          nullable: true
+          description: Last trade price used for the price band, null when the symbol has no trades
+        limits: {$ref: '#/components/schemas/Limits'}
+        checkedAt: {type: string, format: date-time}
+    Reason:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum: [SYMBOL_INACTIVE, QUANTITY_LIMIT, NOTIONAL_LIMIT, PRICE_BAND, OPEN_ORDER_LIMIT, SELF_TRADE]
+        message: {type: string, description: "Readable text the page can show as it is"}
+        limit: {type: string, nullable: true, description: "The configured limit, when the rule has one"}
+        actual: {type: string, nullable: true, description: The value that was checked}
+    Limits:
+      type: object
+      description: The limits that applied (the symbol's override, else the default row of `risk_limits`)
+      required: [maxQuantity, maxNotional, priceBandPercent, maxOpenOrders]
+      properties:
+        maxQuantity: {type: integer, format: int32}
+        maxNotional: {$ref: '#/components/schemas/Price'}
+        priceBandPercent: {type: string, example: "10.00"}
+        maxOpenOrders: {type: integer, format: int32}
+    SymbolSummary:
+      type: object
+      required: [symbol, shortName, sector, active, windowMinutes, volume, tradeCount, asOf]
+      properties:
+        symbol: {$ref: '#/components/schemas/Symbol'}
+        shortName: {type: string}
+        sector: {type: string}
+        active: {type: boolean}
+        windowMinutes: {type: integer}
+        lastPrice: {allOf: [{$ref: '#/components/schemas/Price'}], nullable: true}
+        open: {allOf: [{$ref: '#/components/schemas/Price'}], nullable: true}
+        high: {allOf: [{$ref: '#/components/schemas/Price'}], nullable: true}
+        low: {allOf: [{$ref: '#/components/schemas/Price'}], nullable: true}
+        volume: {type: integer, format: int64, description: Shares traded in the window}
+        tradeCount: {type: integer, format: int64}
+        asOf: {type: string, format: date-time}
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status: {type: string, enum: [UP, DOWN]}
+    Problem:
+      type: object
+      description: Error body, following RFC 9457 (`application/problem+json`)
+      required: [type, title, status]
+      properties:
+        type: {type: string, example: "https://minixchange.local/problems/validation"}
+        title: {type: string, example: Invalid request}
+        status: {type: integer, example: 400}
+        detail: {type: string}
+        requestId: {type: string}
+        errors:
+          type: array
+          description: One entry per invalid field (validation errors only)
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field: {type: string, example: quantity}
+              message: {type: string, example: must be greater than or equal to 1}
+  responses:
+    BadRequest:
+      description: Malformed or invalid request, or an unknown symbol
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+          example:
+            type: "https://minixchange.local/problems/validation"
+            title: Invalid request
+            status: 400
+            detail: "Unknown symbol ZZZZ"
+            requestId: 5b0c6a7e-6f7b-4a43-9a1c-1f2f6a0f3c11
+    Unauthorized:
+      description: Missing or wrong `X-API-Key`
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+          example: {type: "https://minixchange.local/problems/unauthorized", title: Unauthorized, status: 401}
+    NotFound:
+      description: Unknown user or symbol
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+          example: {type: "https://minixchange.local/problems/not-found", title: Not found, status: 404, detail: "User 99 does not exist"}
+    Unavailable:
+      description: The service cannot reach Postgres. The caller decides what to do (see the fail policy in README.md).
+      headers:
+        Retry-After:
+          schema: {type: integer}
+          description: Seconds to wait before retrying
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+          example: {type: "https://minixchange.local/problems/unavailable", title: Service unavailable, status: 503}
